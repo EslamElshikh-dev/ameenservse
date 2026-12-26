@@ -200,6 +200,9 @@ def check():
     for filename, count in [('index.html', 14), ('about.html', 14), ('services.html', 6)]:
         content = (ROOT / filename).read_text()
         assert content.count('class="review-card"') == count, (filename, 'review count')
+        assert BUSINESS['mapUrl'] in pages[ROOT / filename].refs
+        assert 'بناءً على ' + str(BUSINESS['reviewSnapshot']['count']) + ' مراجعة منشورة' not in content
+        assert 'من ' + str(BUSINESS['reviewSnapshot']['count']) + ' مراجعة على Google' not in content
         assert 'reviews.js?v=20261116-carousel' in content
         assert 'aria-live="polite"' in content and 'إيقاف الحركة' in content
         for review in review_data['reviews'][:count]:
