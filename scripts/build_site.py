@@ -283,8 +283,21 @@ def blog():
 
 
 def service_paths():
-    cards = [('/plumber-riyadh', 'pipe', 'سباك بالرياض', 'إصلاح التسربات والمواسير، تركيب الأدوات الصحية والسخانات، وتأسيس وصيانة السباكة.'), ('/electrician-riyadh', 'bolt', 'كهربائي بالرياض', 'فحص أعطال الكهرباء والقواطع والأفياش، وتأسيس التمديدات وتركيب الثريات والإنارة.'), ('/north-riyadh', 'map', 'خدمتنا في شمال الرياض', 'النرجس والياسمين والعارض والملقا. اختر الحي والخدمة، وأرسل تفاصيل طلبك لتنسيق الزيارة.')]
-    return '<section class="section local-paths"><div class="wrap">' + section_heading('اختر المسار المناسب لطلبك', 'سباكة، كهرباء، أو خدمة في حيّك.', 'تفاصيل الأعمال المتاحة وما تحتاج توضيحه قبل تنسيق الزيارة.') + '<div class="local-path-grid">' + ''.join('<article class="local-path-card">' + icon(glyph) + '<h3><a href="' + url + '">' + label + '</a></h3><p>' + text + '</p><a class="local-text-link" href="' + url + '">استكشف التفاصيل ' + icon('arrow') + '</a></article>' for url, glyph, label, text in cards) + '</div></div></section>'
+    cards = [
+        ('/plumber-riyadh', 'pipe', 'سباك بالرياض', 'إصلاح التسربات والمواسير، تركيب الأدوات الصحية والسخانات، وتأسيس وصيانة السباكة.',
+         '/plumber-riyadh#narjis-plumbing', 'اطلب سباكًا في حي النرجس'),
+        ('/electrician-riyadh', 'bolt', 'كهربائي بالرياض', 'فحص أعطال الكهرباء والقواطع والأفياش، وتأسيس التمديدات وتركيب الثريات والإنارة.',
+         '/electrician-riyadh', 'استكشف التفاصيل'),
+        ('/north-riyadh', 'map', 'خدمتنا في شمال الرياض', 'النرجس والياسمين والعارض والملقا. اختر الحي والخدمة، وأرسل تفاصيل طلبك لتنسيق الزيارة.',
+         '/north-riyadh', 'استكشف التفاصيل'),
+    ]
+    links = ''.join(
+        f'<article class="local-path-card">{icon(glyph)}<h3><a href="{url}">{label}</a></h3>'
+        f'<p>{text}</p><a class="local-text-link" href="{request_url}">{request_label} {icon("arrow")}</a></article>'
+        for url, glyph, label, text, request_url, request_label in cards
+    )
+    return '<section class="section local-paths"><div class="wrap">' + section_heading('اختر المسار المناسب لطلبك', 'سباكة، كهرباء، أو خدمة في حيّك.', 'تفاصيل الأعمال المتاحة وما تحتاج توضيحه قبل تنسيق الزيارة.') + '<div class="local-path-grid">' + links + '</div></div></section>'
+
 
 def detail_faq(items):
     return '<section class="section faq-section"><div class="wrap faq-layout"><div><span class="eyebrow">قبل تنسيق الزيارة</span><h2>إجابات تساعدك تطلب الخدمة.</h2></div><div class="accordion">' + ''.join('<details><summary>' + ESC(q) + icon('plus') + '</summary><p>' + ESC(a) + '</p></details>' for q, a in items) + '</div></div></section>'
@@ -389,6 +402,25 @@ def service_guidance(category):
     guide_label = 'كيف تجهّز طلب السباكة؟' if plumbing else 'ما المعلومات التي يحتاجها الكهربائي؟'
     return '<section class="section service-guidance" aria-labelledby="service-guidance-title"><div class="wrap">' + section_heading('ابدأ بالعلامة التي تلاحظها', 'أي خدمة تناسب طلبك؟', 'اختر الحالة الأقرب، ثم راجع تفاصيل الخدمة. يُحدد نطاق الإصلاح بعد فحص الموقع.') + '<div class="service-guide-grid">' + cards + '</div><div class="service-guide-next"><h2 id="service-guidance-title">' + guide_label + '</h2><p>في دليل العميل أمثلة توضح وصف المشكلة والتفاصيل المطلوبة ومناقشة المواد ونطاق العمل قبل الزيارة.</p><a class="local-text-link" href="/blog#' + anchor + '">اقرأ دليل ' + ('طلب السباك' if plumbing else 'طلب الكهربائي') + ' ' + icon('arrow') + '</a></div></div></section>'
 
+def category_coverage(plumbing):
+    if plumbing:
+        narjis_request = wa('السلام عليكم أمين، أحتاج سباكًا في حي النرجس. المطلوب عندي: ')
+        return f'''<section class="section" id="narjis-plumbing" aria-labelledby="narjis-plumbing-title">
+          <div class="wrap local-coverage">
+            <h2 id="narjis-plumbing-title">تحتاج سباكًا في حي النرجس؟</h2>
+            <p>إذا بتغيّر الخلاط أو تركّب مغسلة، أرسل صورة القطعة ومكان التركيب.
+            وإذا لاحظت بللًا تحت المغسلة، اذكر متى يظهر: مع فتح الماء أو وقت التصريف. بهالتفاصيل نقدر ننسّق معك الزيارة.</p>
+            <p><a class="local-text-link" href="/services/bathroom-fixtures#basin-work">شاهد تجهيز مغسلتين من أعمال أمين {icon('arrow')}</a><br>
+            <a class="local-text-link" href="/services/water-leak-repair">تفاصيل فحص تسربات المياه {icon('arrow')}</a></p>
+            {button(narjis_request, 'أرسل طلب سباكة في النرجس', 'primary', 'chat')}
+            {button('/north-riyadh', 'تفاصيل مناطق الخدمة', 'outline', 'map')}
+            {button('/services', 'كل خدمات السباكة والكهرباء', 'outline')}
+          </div></section>'''
+    return ('<section class="section"><div class="wrap local-coverage"><h2>نخدم أحياء شمال الرياض.</h2>'
+            '<p>النرجس والياسمين والعارض والملقا ضمن نطاق خدمة الرياض. تأكد من إمكانية الزيارة وموعدها عند التواصل.</p>'
+            + button('/north-riyadh#service-areas', 'جهّز طلب الكهرباء حسب الحي', 'outline', 'map')
+            + button('/services', 'كل خدمات السباكة والكهرباء', 'outline') + '</div></section>')
+
 def category_page(category):
     plumbing = category == 'plumbing'
     path = '/plumber-riyadh' if plumbing else '/electrician-riyadh'
@@ -402,7 +434,7 @@ def category_page(category):
         service_card(service, i + 1, path) for i, service in enumerate(selected)
     ) + '</div>'
     request = wa('مرحبًا أمين سرور، أرغب في طلب ' + ('سباك' if plumbing else 'كهربائي') + ' في حي: . وصف الطلب: ')
-    return page_intro(title, intro, 'خدمات السباكة' if plumbing else 'خدمات الكهرباء') + '<section class="section"><div class="wrap local-request"><div><span class="eyebrow">من أول تواصل، خلّ الطلب واضح</span><h2>حدد الخدمة والموقع قبل الزيارة.</h2><p>خدمة إصلاح قائمة تختلف عن تركيب جديد أو تأسيس. اذكر نوع الموقع، وصور الحالة عند الإمكان، والقطع المتوفرة لديك؛ ثم ناقش الموعد والمواد والتكلفة المتفق عليها.</p></div><div class="local-request-actions">' + button(request, 'أرسل تفاصيل طلبك على واتساب', 'primary', 'chat') + button('tel:' + PHONE, 'اتصل بأمين سرور', 'outline', 'phone') + '</div></div></section><section class="section"><div class="wrap"><h2>كيف توضح طلبك؟</h2><div class="local-path-grid">' + needs_html + '</div></div></section><section class="section services-section"><div class="wrap">' + section_heading('أعمال ضمن نطاق النشاط', 'خدمات السباكة المتاحة.' if plumbing else 'خدمات الكهرباء والإنارة.', 'صور أصلية من ملف النشاط، وتفاصيل تساعدك تختار الخدمة المناسبة. لا تعني الصورة أنها توثق الطلب نفسه أو حيًا بعينه.') + cards + '</div></section><section class="section"><div class="wrap local-coverage"><h2>نخدم أحياء شمال الرياض.</h2><p>النرجس والياسمين والعارض والملقا ضمن نطاق خدمة الرياض. تأكد من إمكانية الزيارة وموعدها عند التواصل.</p>' + button('/north-riyadh' if plumbing else '/north-riyadh#service-areas', 'تفاصيل مناطق الخدمة' if plumbing else 'جهّز طلب الكهرباء حسب الحي', 'outline', 'map') + button('/services', 'كل خدمات السباكة والكهرباء', 'outline') + '</div></section>' + service_guidance(category) + article_teasers(['best-plumber-al-narjis', 'best-plumber-al-arid', 'plumbing-repair'] if plumbing else ['best-electrician-al-narjis', 'best-electrician-al-yasmin', 'best-electrician-al-arid']) + detail_faq(faq_items) + cta()
+    return page_intro(title, intro, 'خدمات السباكة' if plumbing else 'خدمات الكهرباء') + '<section class="section"><div class="wrap local-request"><div><span class="eyebrow">من أول تواصل، خلّ الطلب واضح</span><h2>حدد الخدمة والموقع قبل الزيارة.</h2><p>خدمة إصلاح قائمة تختلف عن تركيب جديد أو تأسيس. اذكر نوع الموقع، وصور الحالة عند الإمكان، والقطع المتوفرة لديك؛ ثم ناقش الموعد والمواد والتكلفة المتفق عليها.</p></div><div class="local-request-actions">' + button(request, 'أرسل تفاصيل طلبك على واتساب', 'primary', 'chat') + button('tel:' + PHONE, 'اتصل بأمين سرور', 'outline', 'phone') + '</div></div></section><section class="section"><div class="wrap"><h2>كيف توضح طلبك؟</h2><div class="local-path-grid">' + needs_html + '</div></div></section><section class="section services-section"><div class="wrap">' + section_heading('أعمال ضمن نطاق النشاط', 'خدمات السباكة المتاحة.' if plumbing else 'خدمات الكهرباء والإنارة.', 'صور أصلية من ملف النشاط، وتفاصيل تساعدك تختار الخدمة المناسبة. لا تعني الصورة أنها توثق الطلب نفسه أو حيًا بعينه.') + cards + '</div></section>' + category_coverage(plumbing) + service_guidance(category) + article_teasers(['best-plumber-al-narjis', 'best-plumber-al-arid', 'plumbing-repair'] if plumbing else ['best-electrician-al-narjis', 'best-electrician-al-yasmin', 'best-electrician-al-arid']) + detail_faq(faq_items) + cta()
 
 def north_riyadh_page():
     district_guides = {
