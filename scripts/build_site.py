@@ -308,6 +308,25 @@ def service_detail_page(path, group):
     shortcuts = ''.join(f'<a href="#{slug}">{ESC(name)}</a>' for slug, name, *_ in services)
     cards = ''.join(service_card(service, i + 1, path) for i, service in enumerate(services))
     preparation = ''.join(f'<li>{icon("check")}<span>{ESC(item)}</span></li>' for item in group['prepare'])
+    work_example = ''
+    if path == '/services/bathroom-fixtures':
+        basin_request = wa('السلام عليكم يا أمين، أحتاج تركيب مغسلة أو خلاط. الحي: \nالقطعة الموجودة أو الجديدة: \nهل سيتغير مكانها؟ ')
+        work_example = f'''
+<section class="section" aria-labelledby="basin-work">
+  <div class="wrap about-layout">
+    <div class="about-photo">
+      <img src="/assets/basins.webp" srcset="/assets/basins-sm.webp 480w, /assets/basins.webp 720w"
+           sizes="(max-width: 600px) 92vw, 470px" width="720" height="960" loading="lazy" decoding="async"
+           alt="مغسلتان بيضاوان مع خلاطين أسودين أثناء التجهيز">
+    </div>
+    <div class="prose">
+      <h2 id="basin-work">من أعمال أمين سرور في تجهيز المغاسل</h2>
+      <p>في الصورة مغسلتان بخلاطين أسودين أثناء التجهيز. إذا بتغيّر الخلاط وتبقي المغسلة، صوّر مكان تثبيته عشان نعرف هل القطعة الجديدة تناسبها.</p>
+      <p>ولتركيب مغسلة جديدة في حي النرجس، أرسل مقاسها وصورة مكانها، واذكر إذا بتبقى على نقطة الصرف الحالية أو بتغيّر مكانها.</p>
+      {button(basin_request, 'أرسل تفاصيل المغسلة على واتساب', 'outline', 'chat')}
+    </div>
+  </div>
+</section>'''
 
     return f'''
 <section class="page-intro service-topic-intro">
@@ -336,7 +355,7 @@ def service_detail_page(path, group):
     <nav class="service-topic-shortcuts" aria-label="الخدمات في هذه الصفحة">{shortcuts}</nav>
     <div class="service-grid">{cards}</div>
   </div>
-</section>
+</section>{work_example}
 <section class="section service-topic-prep" aria-labelledby="visit-preparation">
   <div class="wrap">
     <div class="service-topic-note">
